@@ -94,6 +94,10 @@ class SiteController extends Controller
                 $logoutUrl = rtrim((string) $authDomain, '/') . '/user/logout?' . http_build_query([
                     'return_url' => $returnUrl,
                 ]);
+
+                // Глобальный logout должен быть fail-safe: callback от RPGID
+                // может быть прерван браузером, расширением или сетью.
+                Yii::$app->user->logout();
                 return $this->redirect($logoutUrl);
             }
         }
