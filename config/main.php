@@ -8,7 +8,27 @@ $config = [
     'id' => 'basic',
     'basePath' => dirname(__DIR__),
     'vendorPath' => dirname(dirname(__DIR__)) . DIRECTORY_SEPARATOR . 'gmrpg-composer' . DIRECTORY_SEPARATOR . 'vendor',
-    'bootstrap' => ['log'],
+    'bootstrap' => [
+        'log',
+        static function ($app): void {
+            $localGameDbHost = trim((string) getenv('FENRIR_DB_HOST'));
+            if (!YII_ENV_DEV || $localGameDbHost === '' || !$app->has('db_fenrir')) {
+                return;
+            }
+
+            $gameDb = $app->get('db_fenrir');
+            if (!$gameDb instanceof \yii\db\Connection) {
+                return;
+            }
+
+            $gameDb->dsn = preg_replace(
+                '/(^|[;:])host=[^;]*/',
+                '$1host=' . $localGameDbHost,
+                $gameDb->dsn,
+                1
+            ) ?? $gameDb->dsn;
+        },
+    ],
     'language' => 'ru-RU',
     'components' => [
         'formatter' => [
@@ -70,6 +90,9 @@ $config = [
     ],
     'params' => $params,
     'modules' => [
+        'constructor' => [
+            'class' => 'share\modules\constructor\ConstructorModule',
+        ],
         'calendar' => [
             'class' => 'share\modules\calendar\CalendarModule',
         ],

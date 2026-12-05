@@ -11,9 +11,14 @@ use share\modules\community\models\SiteSettings;
 use share\modules\community\models\AuthSettings;
 use app\models\Char;
 
-$onlineCount = (int) Char::find()
-    ->where(['online' => 1])
-    ->count();
+$onlineCount = null;
+try {
+    $onlineCount = (int) Char::find()
+        ->where(['online' => 1])
+        ->count();
+} catch (\yii\db\Exception | \PDOException $exception) {
+    Yii::warning('Не удалось получить количество игроков онлайн.', __METHOD__);
+}
 
 AppAsset::register($this);
 $authSettings = AuthSettings::current();
@@ -69,7 +74,11 @@ $authDisabled = $authSettings && $authSettings->disabled;
         </div>
         <div class="col">
             <h1 class="fs-2 mb-2">RoFenrir | MMORPG</h1>
+            <? if ($onlineCount === null): ?>
+            <p class="mb-1 text-muted">Игровая база временно недоступна</p>
+            <? else: ?>
             <p class="mb-1">Сейчас онлайн: <b><?= $onlineCount ?></b></p>
+            <? endif; ?>
             <? if (Yii::$app->user->isGuest): ?>
               <? if (!$authDisabled): ?>
               <p class="mb-0"><a href="/login" class="btn btn-outline-dark btn-sm">Войти на сайт</a></p>
